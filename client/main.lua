@@ -4,6 +4,7 @@ lib.locale()
 
 local utils = require 'client.utils'
 local state = require 'client.state'
+local getRestingPlayer = require 'client.resting'
 local options = require 'client.api'.getTargetOptions()
 
 require 'client.debug'
@@ -238,6 +239,18 @@ local function startTargeting()
             end
         end
 
+        -- someone on a seat or a bed: without collision, only the furniture is hit
+        local resting = false
+        if vehicle == 0 and (entityHit == 0 or entityType ~= 1) then
+            local ped, coords = getRestingPlayer(playerCoords, endCoords ~= vec0 and endCoords or nil, lastEntity)
+
+            if ped then
+                resting, hit = true, true
+                entityHit, entityType, endCoords = ped, 1, coords
+                distance = #(playerCoords - endCoords)
+            end
+        end
+
         nearbyZones, zonesChanged = utils.getNearbyZones(endCoords)
 
         local entityChanged = entityHit ~= lastEntity
@@ -246,7 +259,7 @@ local function startTargeting()
         if entityHit > 0 and entityChanged then
             currentMenu = nil
 
-            if flag ~= 511 and vehicle == 0 then
+            if flag ~= 511 and vehicle == 0 and not resting then
                 entityHit = HasEntityClearLosToEntity(entityHit, cache.ped, 7) and entityHit or 0
             end
 

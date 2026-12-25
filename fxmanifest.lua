@@ -35,6 +35,7 @@ files {
 	'client/api.lua',
 	'client/utils.lua',
 	'client/state.lua',
+	'client/resting.lua',
 	'client/debug.lua',
 	'client/defaults.lua',
 	'client/framework/nd.lua',
