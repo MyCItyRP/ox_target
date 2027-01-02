@@ -35,6 +35,9 @@ local toggleHotkey = GetConvarInt('ox_target:toggleHotkey', 0) == 1
 local mouseButton = GetConvarInt('ox_target:leftClick', 1) == 1 and 24 or 25
 local debug = GetConvarInt('ox_target:debug', 0) == 1
 local vec0 = vec3(0, 0, 0)
+-- An open submenu keeps its options this much further than their distance: opened at
+-- the edge of its entry's reach, the slightest sway of the camera emptied it.
+local SUBMENU_MARGIN = 1.0
 
 ---@param option OxTargetOption
 ---@param distance number
@@ -47,7 +50,7 @@ local function shouldHide(option, distance, endCoords, entityHit, entityType, en
         return true
     end
 
-    if distance > (option.distance or 7) then
+    if distance > (option.distance or 7) + (currentMenu and SUBMENU_MARGIN or 0) then
         return true
     end
 
